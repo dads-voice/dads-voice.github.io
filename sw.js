@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || LIVE.test(url.pathname)) return;
+  // A voice download goes straight to the network: big files passed through here were sometimes dropped halfway
+  if (VOICE_FILE.test(url.pathname) && url.search === '?get') return;
   if (VOICE_FILE.test(url.pathname)) {
     e.respondWith(caches.open(VOICE).then(c => c.match(url.origin + url.pathname)).then(hit => hit || fetch(req)));
     return;
