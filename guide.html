@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Found My Voice: setup guide</title>
+<meta name="description" content="How to set up Found My Voice, a free talking keyboard, and its help alerts.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #ffffff; --fg: #17212e; --muted: #506072; --line: #d5dce5; --blue: #0a66d6; --soft: #eef4fc; --red: #b3261e; --redsoft: #fdeeec; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #10151c; --fg: #eef2f7; --muted: #a9b5c3; --line: #2d3846; --blue: #7db8ff; --soft: #182434; --red: #ff9a91; --redsoft: #331a18; } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 20px/1.55 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 48px 22px 90px; }
+  h1 { margin: 0 0 14px; font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+  h2 { margin: 64px 0 14px; padding-top: 22px; border-top: 3px solid var(--fg); font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { margin: 34px 0 8px; font-size: 1.3rem; }
+  p, ul, ol { margin: 0 0 16px; max-width: 64ch; }
+  li { margin-bottom: 9px; }
+  .lead { color: var(--muted); font-size: 1.28rem; }
+  a { color: var(--blue); }
+  img { display: block; width: 100%; height: auto; margin: 22px 0 8px; border: 1px solid var(--line); border-radius: 16px; }
+  figcaption, small { color: var(--muted); font-size: 0.92rem; }
+  figure { margin: 0 0 24px; }
+  .open { display: inline-block; margin: 10px 0 6px; padding: 16px 26px; border-radius: 14px; background: #0a66d6; color: #fff; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+  .box { margin: 22px 0; padding: 18px 22px; border-radius: 16px; background: var(--soft); }
+  .box.red { background: var(--redsoft); } .box.red b:first-child { color: var(--red); }
+  .box > :last-child { margin-bottom: 0; }
+  .letter { margin: 26px 0; padding-left: 22px; border-left: 5px solid var(--blue); font-size: 1.12rem; }
+  nav ol { columns: 2; column-gap: 34px; padding-left: 24px; }
+  .wide { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 0.98rem; }
+  th, td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; min-height: 44px; margin-bottom: 14px; padding: 5px 0 0 58px; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--fg); color: var(--bg); font-weight: 700; }
+  .check { list-style: none; padding: 0; } .check li { padding-left: 38px; position: relative; } .check li::before { content: ""; position: absolute; left: 0; top: 5px; width: 20px; height: 20px; border: 2px solid var(--fg); border-radius: 5px; }
+  @media (max-width: 560px) { body { font-size: 18px; } nav ol { columns: 1; } main { padding-top: 30px; } }
+  @media print {
+    :root { --bg: #fff; --fg: #17212e; --muted: #506072; --line: #d5dce5; --blue: #0a66d6; --soft: #eef4fc; --red: #b3261e; --redsoft: #fdeeec; }
+    @page { size: letter; margin: 17mm 16mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { font-size: 12pt; line-height: 1.42; } main { max-width: none; padding: 0; }
+    p, ul, ol { max-width: none; margin-bottom: 9pt; } li { margin-bottom: 4pt; }
+    h1 { font-size: 34pt; } h2 { break-after: avoid; margin: 22pt 0 8pt; padding-top: 10pt; font-size: 20pt; } h3 { break-after: avoid; margin: 15pt 0 5pt; font-size: 14.5pt; }
+    .screen-only { display: none; }
+    .page { break-before: page; margin-top: 0; } figure, .box, .steps > li, tr, .letter { break-inside: avoid; }
+    figure { margin-bottom: 8pt; } img { max-height: 58mm; width: auto; max-width: 100%; margin: 8pt 0 4pt; border-radius: 10px; } .hero img { max-height: 105mm; }
+    .steps > li { min-height: 0; margin-bottom: 6pt; padding: 2pt 0 0 34pt; } .steps > li::before { width: 23pt; height: 23pt; font-size: 11pt; }
+    td, th { padding: 5pt 8pt 5pt 0; } .box { margin: 10pt 0; padding: 10pt 14pt; } .open { padding: 10pt 18pt; font-size: 14pt; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Found My Voice</h1>
+  <p class="lead">A free talking keyboard for people whose voice has become hard to hear. Tap words or type, and it says them out loud. It was made for shaky hands and one slow finger.</p>
+  <p><a class="open" href="./">Open Found My Voice</a><br><small id="address"></small></p>
+  <figure class="hero"><img src="img/talk.webp" width="1200" height="900" alt="The main screen: a sentence at the top, large word buttons in the middle, a big keyboard below, and a red Help button in the corner."><figcaption>Large words that change as you type, a big keyboard, and a Help button that needs a hold.</figcaption></figure>
+
+  <nav aria-label="Contents"><ol>
+    <li><a href="#why">Why I made this</a></li><li><a href="#install">Put it on a tablet</a></li><li><a href="#use">Use it every day</a></li><li><a href="#alerts">Set up help alerts</a></li><li><a href="#ready">Keep it ready</a></li><li><a href="#family">Tips for family</a></li><li><a href="#trouble">If something isn't working</a></li><li><a href="#privacy">Privacy and limits</a></li>
+  </ol></nav>
+
+  <h2 id="why" class="page">Why I made this</h2>
+  <div class="letter">
+    <p>My dad has Parkinson's, and it took his voice. To say anything, he had to wake his phone, unlock it, find a place to type, and tap out each letter with one finger. By the time he finished, the conversation had moved on.</p>
+    <p>I wanted to give him his voice back, so I built him an app and put it on an iPad that's always awake. There's nothing to unlock and nothing to find. He just starts tapping. We kept changing it as we learned what he needed: bigger keys, words that show up before he finishes them, taps that still count when his finger slides, a way to call us when he needs help, and questions that bring back good memories, one at a time.</p>
+    <p>I took out everything that was just for him so that it can be yours. It's free because someone else's dad, or mom, or husband, or friend has something to say too.</p>
+  </div>
+
+  <h2 id="install">Put it on a tablet</h2>
+  <p>A tablet is best because the buttons are bigger. A phone or computer works too. There is nothing to buy and no account to make.</p>
+  <h3>iPad or iPhone</h3>
+  <ol class="steps">
+    <li>Open the address above in <b>Safari</b>.</li>
+    <li>Tap the <b>Share</b> button, the square with an arrow pointing up.</li>
+    <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    <li>Close Safari, and open Found My Voice from its new icon. Set it up there, because the icon keeps its own settings.</li>
+  </ol>
+  <h3>Android tablet or phone</h3>
+  <ol class="steps">
+    <li>Open the address in <b>Chrome</b>.</li>
+    <li>Tap the three dots, then <b>Add to Home screen</b> or <b>Install app</b>.</li>
+    <li>Open it from its new icon.</li>
+  </ol>
+  <h3 class="page">The first two minutes</h3>
+  <p>The app asks who will be talking, which voice sounds right, how steady their hand is, how big the words should be, and which names come up a lot. Every question can be skipped and changed later.</p>
+  <figure><img src="img/setup.webp" width="1200" height="900" loading="lazy" alt="A setup question: How steady is your hand? Steady, a little shaky, or very shaky."></figure>
+  <div class="box"><p><b>For a more natural voice on an iPad,</b> open the iPad's own Settings, then Accessibility, then Spoken Content (newer iPads call it Read &amp; Speak), then Voices, then English. Download one marked Enhanced or Premium. It's free. Then pick it in Found My Voice under Settings, Voice.</p></div>
+
+  <h2 id="use" class="page">Use it every day</h2>
+  <ul>
+    <li><b>Talk.</b> Tap a word or type a few letters. The biggest button is the app's best guess. Tap <b>Speak</b> to say the sentence.</li>
+    <li><b>Answer fast.</b> Yes, No, Maybe, Wait and Excuse me are one tap each.</li>
+    <li><b>Phrases.</b> One tap says a whole sentence. Anything said three times is added by itself.</li>
+    <li><b>It learns.</b> Words and sentences used often move to the front.</li>
+    <li><b>Settings.</b> Press and <b>hold</b> the gear for a second. A quick tap does nothing, so it can't be opened by accident.</li>
+  </ul>
+  <h3>Made for shaky hands</h3>
+  <p>A tap counts for the button that was touched first, even if the finger slides or stays down. A touch between two keys counts for the nearer one. A second tap right after the first is ignored. If you still see extra letters, open Settings, then Screen and touch, and choose a longer time under <b>Ignore repeat taps</b>.</p>
+  <h3>Under More</h3>
+  <figure><img src="img/story.webp" width="1200" height="900" loading="lazy" alt="My story: the question What smell takes you straight back to being a child, with an answer being typed."><figcaption>My story asks a specific question, and the answer saves as it is typed.</figcaption></figure>
+  <ul>
+    <li><b>My story</b> asks one question at a time to bring back good memories, and never the same one twice. Family can add their own questions in Settings.</li>
+    <li><b>Voice practice</b> is loud-voice practice with a meter. Ask a speech therapist which exercises are right.</li>
+    <li><b>Grocery list</b> can be sent to family phones.</li>
+    <li><b>How I feel</b> is a two-tap check-in.</li>
+    <li><b>TV remote</b> speaks commands to an Amazon Echo in the room.</li>
+  </ul>
+
+  <h2 id="alerts" class="page">Set up help alerts</h2>
+  <div class="box red"><p><b>This is not a medical alert service.</b> It can't call 911 or any emergency number. Alerts need power, internet, and the app open on the screen, and they can fail. Always keep a phone or a medical alert device within reach too.</p></div>
+  <p>Holding the red <b>Help</b> button for about a second always sounds a loud alarm on the tablet. To reach people in another room or across town, add one or more of these. Start with the first. It's free and takes about ten minutes.</p>
+  <div class="wide"><table>
+    <tr><th>What it does</th><th>What you need</th><th>Cost</th></tr>
+    <tr><td><b>1. Family phones</b><br>An urgent notification with an "I'm on my way" button</td><td>The ntfy app on each phone</td><td>Free</td></tr>
+    <tr><td><b>2. Loud siren</b><br>Rings every 30 seconds until someone answers</td><td>The Pushover app on each phone</td><td>Free trial, then a one-time price for each kind of phone</td></tr>
+    <tr><td><b>3. Alexa</b><br>Echo speakers say who needs help</td><td>An Amazon Echo and a Voice Monkey account</td><td>Free plan with a monthly limit</td></tr>
+    <tr><td><b>4. Pocket button</b><br>Calls for help away from the tablet</td><td>A Flic button, plus 1, 2 or 3</td><td>The price of the button</td></tr>
+  </table></div>
+  <p>All of it is in <b>Settings, Help alerts</b>. First fill in the name and the place, so an alert can say "Mom needs help in the living room."</p>
+  <figure class="screen-only"><img src="img/alerts.webp" width="1200" height="900" loading="lazy" alt="The Help alerts page showing family phones, loud siren and Alexa announcements, each marked as working and tested."><figcaption>Each one turns green only after a test has worked.</figcaption></figure>
+
+  <h3 class="page">1. Family phones (ntfy)</h3>
+  <ol class="steps">
+    <li>On each family phone, install <b>ntfy</b> from the App Store or Google Play, and allow notifications.</li>
+    <li>On the tablet, open <b>Settings, Help alerts</b>, and find <b>Family phones</b>. You'll see two topic names made just for you. One ends in <b>-help</b>.</li>
+    <li>On the phone, open ntfy, tap <b>+</b>, and type the topic ending in <b>-help</b> exactly. Subscribe. Do the same with the other one, which carries everyday messages.</li>
+    <li>On the tablet, tap <b>Send a test</b>.</li>
+    <li>When the phone buzzes, press and hold the notification if you need to, and tap <b>I'm on my way</b>. The tablet will say <b>It works</b>.</li>
+  </ol>
+  <p>Treat the topic names like a password. Anyone who has them can read your alerts and send messages. ntfy follows the phone's own sound settings, so a phone on silent may stay quiet. If that worries you, add Pushover too.</p>
+
+  <h3>2. The loud siren (Pushover)</h3>
+  <ol class="steps">
+    <li>Make an account at <b>pushover.net</b>, install the Pushover app on each phone, and sign in.</li>
+    <li>Copy the <b>User Key</b> at the top of the pushover.net page. If several people should get the alert, make a <b>Group</b> on that page and use the group's key.</li>
+    <li>Scroll down and choose <b>Create an Application/API Token</b>. Name it Found My Voice, and copy the token it gives you.</li>
+    <li>On the tablet, paste both into <b>Settings, Help alerts, Pushover</b>, and tap <b>Save and test</b>.</li>
+    <li>When the phone rings, tap <b>Acknowledge</b>. The tablet will say <b>It works</b>.</li>
+  </ol>
+  <p>On an iPhone, open Pushover's own settings and allow <b>Critical Alerts</b> so it can ring through silent mode.</p>
+
+  <h3 class="page">3. Alexa (Voice Monkey)</h3>
+  <ol class="steps">
+    <li>Make an account at <b>voicemonkey.io</b>, and turn on the Voice Monkey skill in the Alexa app.</li>
+    <li>In Voice Monkey, add each Echo as a <b>Speaker</b>, and note its ID.</li>
+    <li>Copy your <b>API token</b>.</li>
+    <li>On the tablet, enter the token and the speaker IDs, separated by commas. Choose how often it should repeat, and tap <b>Save and test</b>.</li>
+    <li>Listen for the test on every Echo, then answer the question on the screen.</li>
+  </ol>
+  <p>Voice Monkey counts every announcement on every speaker, and the free plan has a monthly limit. Once it runs out, Alexa stays silent until the next month. Repeating every 30 seconds uses far less than every 10.</p>
+
+  <h3>4. A button for the pocket (Flic)</h3>
+  <ol class="steps">
+    <li>Set up family phones first, because the button uses them to reach the tablet.</li>
+    <li>Install the <b>Flic</b> app on the tablet, or on a phone that stays with the person, and pair the button.</li>
+    <li>In the Flic app, open the button and choose <b>Hold</b>. Add an <b>Internet Request</b>, set it to <b>GET</b>, and paste the first address from <b>Settings, Help alerts, Flic</b>.</li>
+    <li>If you use Alexa or Pushover, add another Internet Request to the same Hold for each. The page shows exactly what to copy.</li>
+    <li>Leave <b>Click</b> and <b>Double Click</b> empty, so a bump in a pocket does nothing.</li>
+    <li>Tell everyone it's a test, then hold the real button.</li>
+  </ol>
+  <p>The Flic app has to keep running in the background, so never swipe it closed. The button also has to stay near the device it's paired with. A Flic Hub removes both of those limits.</p>
+
+  <h3 class="page">What happens when someone holds Help</h3>
+  <figure><img src="img/help.webp" width="1200" height="900" loading="lazy" alt="A red screen that says Calling for help, and lists where the alert was sent."></figure>
+  <ol>
+    <li>The tablet sounds an alarm and says "I need help. Please come."</li>
+    <li>Every service you set up is told at the same time.</li>
+    <li>It keeps repeating until someone taps <b>I'm on my way</b> or <b>Acknowledge</b>, or until <b>I'm okay. Cancel.</b> is tapped on the tablet.</li>
+    <li>When someone answers, the screen turns green, and the tablet says "Someone is on the way."</li>
+  </ol>
+  <div class="box"><p><b>Practice it together.</b> Do a full test when you finish, and again on the first of every month. Hold Help, let it ring, answer from a phone, and check that the tablet turns green.</p></div>
+
+  <h2 id="ready" class="page">Keep it ready</h2>
+  <ul class="check">
+    <li>Keep the tablet plugged in, on a stand, within easy reach.</li>
+    <li>Stop the screen from turning off. On an iPad: Settings, Display &amp; Brightness, Auto-Lock, <b>Never</b>.</li>
+    <li>Turn the volume up, and check that silent mode is off.</li>
+    <li>Tap the screen once after a restart or an update. Tablets block sound until the first touch, and the app shows a note when that's the case.</li>
+    <li>If the app keeps getting closed by accident, turn on Guided Access: iPad Settings, Accessibility, Guided Access. If you use a Flic button, test it with Guided Access on.</li>
+    <li>Keep a second way to call for help next to the chair.</li>
+  </ul>
+
+  <h2 id="family">Tips for family</h2>
+  <ul>
+    <li><b>Wait.</b> Give them time to finish, and try not to guess the end of the sentence. There's a phrase that asks for this: "Please give me time to type."</li>
+    <li><b>Turn the TV down</b> when you talk, and face each other.</li>
+    <li><b>Ask yes or no questions</b> when they are tired.</li>
+    <li><b>Add names and phrases</b> from your own family in Settings, Phrases and words. It makes the biggest difference.</li>
+    <li><b>Add your own questions</b> to My story, like "Sam: What did you do the day I was born?"</li>
+    <li>If speaking or swallowing is getting harder, ask the doctor about a speech therapist. This app is a tool for talking, not a replacement for care.</li>
+  </ul>
+
+  <h2 id="trouble" class="page">If something isn't working</h2>
+  <div class="wide"><table>
+    <tr><th>What you see</th><th>What to try</th></tr>
+    <tr><td>No sound</td><td>Tap the screen once. Check the volume, silent mode, and any Bluetooth speaker or hearing aid the tablet is connected to.</td></tr>
+    <tr><td>The voice sounds robotic</td><td>Download an Enhanced or Premium voice, then choose it in Settings, Voice.</td></tr>
+    <tr><td>Extra or doubled letters</td><td>Settings, Screen and touch, Ignore repeat taps. Try 0.6 seconds or 1 second.</td></tr>
+    <tr><td>Phones don't buzz</td><td>Check that the topic name matches exactly, that notifications are allowed for ntfy, and that both devices are online.</td></tr>
+    <tr><td>Alexa stopped announcing</td><td>Check this month's usage at voicemonkey.io, then use Save and test.</td></tr>
+    <tr><td>The pocket button does nothing</td><td>Open the Flic app once, check that the button is connected, and copy the addresses in again if anything changed.</td></tr>
+    <tr><td>Everything is gone</td><td>Settings stay with the icon. If the Home Screen icon was deleted, set it up again, and load stories from a saved copy.</td></tr>
+  </table></div>
+
+  <h2 id="privacy">Privacy and limits</h2>
+  <p><b>Private.</b> No account, no ads, no tracking. What is typed, said and learned stays on the device. Alerts and messages travel through ntfy, Pushover or Voice Monkey only if you set them up. Stories never go through ntfy.</p>
+  <p><b>Back up the stories.</b> They exist only on that device. Every so often, open Settings, My story, and choose <b>Save a copy of the stories</b>. It makes a page you can read, print, and load back in.</p>
+  <p><b>Know its limits.</b> Found My Voice is a talking keyboard. It isn't a medical device, it doesn't diagnose or treat anything, and it isn't an emergency service. It comes as it is, with no guarantee. English only for now.</p>
+  <div class="screen-only" id="give">
+    <h2>If you'd like to give</h2>
+    <p>The app is free and stays free. You never need to give anything to use it.</p>
+    <p id="giveApp" hidden><a target="_blank" rel="noopener noreferrer">Help keep the app running</a>. This goes to the person who made it, for its costs. It isn't a gift to charity.</p>
+    <p id="giveFox" hidden><a target="_blank" rel="noopener noreferrer">Give to Parkinson's research</a>. This opens the website of The Michael J. Fox Foundation for Parkinson's Research, and your gift goes straight to them.</p>
+  </div>
+
+  <p><small>Found My Voice isn't connected with Apple, Amazon, Google, ntfy, Pushover, Voice Monkey or Flic<span class="screen-only">, or with The Michael J. Fox Foundation</span>. Those names belong to their owners. Prices and steps on their side can change.</small></p>
+</main>
+<script>
+// The same two addresses as in index.html. Left out of the printed guide, because Etsy doesn't allow asking for donations.
+const GIVE = { giveApp: '', giveFox: 'https://www.michaeljfox.org/donate' };
+for (const id in GIVE) if (GIVE[id]) { const p = document.getElementById(id); p.hidden = false; p.querySelector('a').href = GIVE[id]; }
+</script>
+<script>document.getElementById('address').textContent = location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/guide\.html$/, '') : '';</script>
+</body>
+</html>
