@@ -269,8 +269,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 }
 .sound-off svg { width: 22px; height: 22px; }
 .sound-off[hidden] { display: none; }
+/* It can land on top of the space bar or Next, so taps go through it to the button underneath */
 .toast {
-  position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70;
+  pointer-events: none; position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70;
   padding: 12px 22px; border-radius: 999px; background: rgba(28, 28, 30, 0.92); color: #ffffff; font-weight: 600;
   box-shadow: var(--shadow-3); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); max-width: calc(100vw - 32px); text-align: center;
 }
@@ -4786,7 +4787,7 @@ function renderGiving() {
   $('#secSupport').hidden = !GIVE_APP && !GIVE_RESEARCH;
 }
 
-const BUILD = '1.1.1';
+const BUILD = '1.1.2';
 let updateReady = false;
 async function checkForUpdate() {
   if (!navigator.onLine) return;
