@@ -22,6 +22,27 @@ async function get(name) {
 const kept = async name => !!(await (await caches.open(CACHE)).match(url(name)));
 const everything = f => f.parts.concat(f.engine, f.core);
 
+const rest = ms => new Promise(r => setTimeout(r, ms));
+// One file. A dropped or stalled connection is common on home Wi-Fi, so it tries again by itself before giving up.
+// "?get" tells sw.js to stay out of the way: passing big files through it made the browser drop about one in ten.
+async function piece(x, tell) {
+  for (let go = 1; ; go++) {
+    const stop = new AbortController(); let quiet;
+    const alive = () => { clearTimeout(quiet); quiet = setTimeout(() => stop.abort(), 30000); };
+    try {
+      alive();
+      const r = await fetch(url(x.name) + '?get', { signal: stop.signal });
+      if (!r.ok || !r.body) throw new Error('Could not download ' + x.name);
+      const rd = r.body.getReader(), bits = []; let n = 0;
+      for (;;) { const { value, done: end } = await rd.read(); if (end) break; alive(); bits.push(value); n += value.length; tell(n); }
+      if (n !== x.size) throw new Error('The download was cut short');
+      return new Blob(bits, { type: r.headers.get('content-type') || 'application/octet-stream' });
+    } catch (e) {
+      if (go >= 6 || !navigator.onLine) throw e;
+      tell(0); await rest(Math.min(8000, 500 * 2 ** go));
+    } finally { clearTimeout(quiet); }
+  }
+}
 async function download() {
   const f = await fresh(), all = everything(f), total = all.reduce((a, x) => a + x.size, 0), c = await caches.open(CACHE);
   let done = 0;
@@ -29,13 +50,10 @@ async function download() {
     // A file already here in full isn't fetched again, so a download that was cut off carries on where it stopped
     const have = await c.match(url(x.name));
     if (have && (await have.blob()).size === x.size) { done += x.size; post({ type: 'progress', done, total }); continue; }
-    const r = await fetch(url(x.name));
-    if (!r.ok || !r.body) throw new Error('Could not download ' + x.name);
-    const rd = r.body.getReader(), bits = []; let n = 0;
-    for (;;) { const { value, done: end } = await rd.read(); if (end) break; bits.push(value); n += value.length; post({ type: 'progress', done: done + n, total }); }
-    if (n !== x.size) throw new Error('The download was cut short');
-    await c.put(url(x.name), new Response(new Blob(bits), { headers: { 'Content-Type': r.headers.get('content-type') || 'application/octet-stream', 'Content-Length': String(n) } }));
-    done += n;
+    const from = done;
+    const file = await piece(x, n => post({ type: 'progress', done: from + n, total }));
+    await c.put(url(x.name), new Response(file, { headers: { 'Content-Type': file.type, 'Content-Length': String(x.size) } }));
+    done += x.size;
   }
 }
 async function join(list) {
