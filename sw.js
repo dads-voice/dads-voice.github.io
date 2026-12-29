@@ -1,6 +1,8 @@
 // Network first so updates show up right away; the cached copy keeps the app working without internet.
 const CACHE = 'found-my-voice-v1';
-const SHELL = ['./', 'index.html', 'lm.json', 'stories.json', 'guide.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'lm.json', 'stories.json', 'guide.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'voice/worker.js', 'voice/g2p.js'];
+// The natural voice files are big and never change, so voice/worker.js downloads them once into a cache of their own
+const VOICE = 'fmv-voice-v1', VOICE_FILE = /\/voice\/(?!(worker|g2p)\.js$|samples\/)/;
 // Always straight from the network: it says whether a new version exists
 const LIVE = /\/version\.json$/;
 
@@ -22,6 +24,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || LIVE.test(url.pathname)) return;
+  if (VOICE_FILE.test(url.pathname)) {
+    e.respondWith(caches.open(VOICE).then(c => c.match(url.origin + url.pathname)).then(hit => hit || fetch(req)));
+    return;
+  }
   // Hosts like GitHub Pages let browsers reuse a file for a while; no-cache checks for a new version every time
   e.respondWith(
     fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })

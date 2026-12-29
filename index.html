@@ -141,6 +141,8 @@ svg { flex: none; }
 }
 .speak svg { width: 34px; height: 34px; }
 .speak.talking svg .wave { animation: wave 0.8s ease-in-out infinite alternate; }
+.speak.getting svg { animation: getting 0.7s ease-in-out infinite alternate; }
+@keyframes getting { from { opacity: 1; } to { opacity: 0.35; } }
 @keyframes wave { from { opacity: 0.35; } to { opacity: 1; } }
 .col { display: grid; grid-template-rows: 1fr 1fr; gap: 10px; }
 .ctl {
@@ -461,6 +463,14 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .voices button small { color: var(--muted); }
 .voices button .pick { margin-left: auto; color: var(--accent-ink); font-weight: 700; }
 .voices button[aria-pressed="true"] { background: var(--accent-soft); }
+.voices:empty { display: none; }
+.pickgrid.nat { grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+.setup [data-nat-ui] p { margin-bottom: 14px; }
+.setup .sub { background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); }
+.setup .sub > summary { font-size: 1.15rem; min-height: 60px; }
+@media (max-width: 560px) { .pickgrid.nat { grid-template-columns: 1fr 1fr; } }
+.natbar { height: 14px; margin: 0 0 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.natbar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.3s; }
 .qr { max-width: 460px; padding: 12px; border-radius: var(--r); background: #ffffff; color: #1c1c1e; font-weight: 600; }
 .qr svg { display: block; width: 100%; height: auto; }
 
@@ -559,7 +569,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .kb .row { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .msg .caret, .speak.talking svg .wave, .gear.holding .ring, .msg-card.cleared .msg { animation: none; }
+  .msg .caret, .speak.talking svg .wave, .speak.getting svg, .gear.holding .ring, .msg-card.cleared .msg { animation: none; }
   .confetti { display: none; }
   .gear.holding .ring { clip-path: none; }
 }
@@ -965,13 +975,38 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 
     <details class="sec">
       <summary><span>Voice</span></summary>
-      <p>The best voices on this device are listed first. Tap one to hear it and use it.</p>
+      <h3>Natural voices</h3>
+      <p>These sound the most like a real person. They're free, they work without internet after one download, and nothing that's said leaves this device. Tap one to hear it.</p>
+      <div class="voices" id="natList"></div>
+      <div id="natBox">
+        <p id="natStatus" role="status"></p>
+        <div class="natbar" id="natBar" hidden><i></i></div>
+        <div class="row-btns"><button class="btn primary" id="natGet" hidden>Download</button><button class="btn" id="natRemove" hidden>Remove the download</button></div>
+      </div>
+      <h3>Voices already on this device</h3>
+      <p>Ready right away. The best ones are listed first.</p>
       <div class="voices" id="voiceList"></div>
       <p id="voiceTip"></p>
+      <details class="sub" id="elBox"><summary>Their own voice, copied from old recordings</summary>
+        <p>A company called ElevenLabs can copy how someone used to sound from old recordings, like home videos or voicemails. It also has many lifelike voices to choose from. <b>It's free for people with permanent voice loss, once they're approved.</b> Everyone else needs a paid plan to copy a voice.</p>
+        <p>It needs internet. Everything said with it is sent to ElevenLabs to be spoken, so read their privacy policy first. Without internet, the voice on this device talks instead.</p>
+        <ol>
+          <li>Make an account at <b>elevenlabs.io</b>. For the free license, tap the profile picture, then <b>Apply for Impact Program</b>. If the condition isn't listed there, choose <b>11 Labs - UCL</b> as the partner.</li>
+          <li>Add the voice there. Only copy someone's voice if they say it's okay.</li>
+          <li>Make an API key there. Let it use <b>Text to Speech</b> and read <b>Voices</b>, nothing else, and give it a credit limit.</li>
+          <li>Paste the key here, then tap Connect.</li>
+        </ol>
+        <label for="elKey">API key
+          <input type="text" id="elKey" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+        <div class="row-btns"><button class="btn primary" id="elConnect">Connect</button><button class="btn" id="elForget" hidden>Disconnect</button></div>
+        <p id="elStatus" role="status"></p>
+        <div class="voices" id="elList"></div>
+      </details>
       <label for="rate">Speed <span id="rateVal"></span>
         <input type="range" id="rate" min="0.6" max="1.4" step="0.05">
       </label>
-      <label for="pitch">Pitch <span id="pitchVal"></span>
+      <label for="pitch" id="pitchRow">Pitch <span id="pitchVal"></span>
         <input type="range" id="pitch" min="0.7" max="1.3" step="0.05">
       </label>
       <label for="speakMode">When it talks
@@ -1133,7 +1168,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
     <details class="sec">
       <summary><span>About, privacy and safety</span></summary>
       <p><b>Free, for good.</b> Found My Voice was made for a dad with Parkinson's who lost his voice, and is shared for anyone it can help. No ads, no account, no tracking.</p>
-      <p><b>Private.</b> What is typed, said, learned and written stays on this device. It leaves only when you set up a service and use it: help alerts, messages, check-ins and practice results go to the phones and speakers you connect, through ntfy, Pushover or Voice Monkey.</p>
+      <p><b>Private.</b> What is typed, said, learned and written stays on this device. It leaves only when you set up a service and use it: help alerts, messages, check-ins and practice results go to the phones and speakers you connect, through ntfy, Pushover or Voice Monkey. If you connect ElevenLabs, everything said with it goes to them to be spoken. The natural voices don't send anything.</p>
       <p><b>Know its limits.</b> Found My Voice is a talking keyboard. It is not a medical device or an emergency service, and it comes with no guarantee. Alerts can fail if the power, internet, battery or one of those services fails. Always have another way to call for help.</p>
       <p>The app updates itself. After the first visit it also opens without internet, but alerts and messages need a connection. For the best voices and reliable alerts, keep the device plugged in and the app on the screen.</p>
       <p>Spelling list: FrequencyWords by Hermit Dave, made from OpenSubtitles (CC BY-SA 4.0). QR codes: qrcode-generator by Kazuhiko Arase (MIT).</p>
@@ -1434,7 +1469,7 @@ const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const settings = Object.assign({
   person: '', place: '', gender: 'n', hasKids: true, voiceURI: '', voiceKind: '', rate: 0.95, pitch: 1, scale: 1, guard: 300, speakMode: 'sentence',
   phrases: DEFAULT_PHRASES.slice(), myWords: [], sayAs: {}, removedPhrases: [],
-  vmToken: '', vmSpeakers: '', vmLoud: '', vmNormal: '', vmRepeat: 30, familyCode: '', phonesOn: false, tested: {}, checkin: false, theme: 'blue', light: '', poToken: '', poUser: ''
+  vmToken: '', vmSpeakers: '', vmLoud: '', vmNormal: '', vmRepeat: 30, elKey: '', familyCode: '', phonesOn: false, tested: {}, checkin: false, theme: 'blue', light: '', poToken: '', poUser: ''
 }, LS.get('sv.settings', {}));
 if (!settings.familyCode) {
   const a = new Uint8Array(16);
@@ -1488,7 +1523,8 @@ function applySetupObject(d) {
   if (typeof d.familyCode === 'string' && CODE_RE.test(d.familyCode)) settings.familyCode = d.familyCode;
   if (typeof d.birthday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.birthday)) settings.birthday = d.birthday;
   if (Array.isArray(d.events)) settings.events = d.events.filter(e => e && /^\d{2}-\d{2}$/.test(e.md) && typeof e.title === 'string');
-  ['person', 'place', 'gender', 'voiceKind', 'light', 'vmToken', 'vmSpeakers', 'vmLoud', 'vmNormal', 'poUser', 'poToken', 'tvName', 'theme', 'speakMode'].forEach(k => { if (typeof d[k] === 'string' && d[k]) settings[k] = d[k].slice(0, 200); });
+  ['person', 'place', 'gender', 'voiceKind', 'light', 'vmToken', 'vmSpeakers', 'vmLoud', 'vmNormal', 'poUser', 'poToken', 'tvName', 'theme', 'speakMode', 'elKey'].forEach(k => { if (typeof d[k] === 'string' && d[k]) settings[k] = d[k].slice(0, 200); });
+  if (typeof d.voiceURI === 'string' && /^(natural:\w+|eleven:[A-Za-z0-9]+)$/.test(d.voiceURI)) settings.voiceURI = d.voiceURI;
   ['rate', 'pitch', 'scale', 'guard', 'vmRepeat'].forEach(k => { if (typeof d[k] === 'number' && isFinite(d[k])) settings[k] = d[k]; });
   ['phonesOn', 'hasKids', 'checkin'].forEach(k => { if (typeof d[k] === 'boolean') settings[k] = d[k]; });
   if (Array.isArray(d.firstWords)) settings.firstWords = d.firstWords.filter(s => typeof s === 'string').slice(0, 4);
@@ -1508,8 +1544,10 @@ async function applySetupCode(text) {
 }
 // Everything another device needs (alert keys included); the code only ever lives in this browser and the QR on screen
 function exportSettings() {
-  const keys = ['phrases', 'myWords', 'firstWords', 'sayAs', 'person', 'place', 'gender', 'hasKids', 'voiceKind', 'rate', 'pitch', 'scale', 'guard', 'light', 'familyCode', 'phonesOn', 'checkin', 'birthday', 'events', 'storyAsk', 'vmToken', 'vmSpeakers', 'vmLoud', 'vmNormal', 'vmRepeat', 'poUser', 'poToken', 'tvName', 'theme', 'speakMode', 'removedPhrases'];
+  const keys = ['phrases', 'myWords', 'firstWords', 'sayAs', 'person', 'place', 'gender', 'hasKids', 'voiceKind', 'rate', 'pitch', 'scale', 'guard', 'light', 'familyCode', 'phonesOn', 'checkin', 'birthday', 'events', 'storyAsk', 'vmToken', 'vmSpeakers', 'vmLoud', 'vmNormal', 'vmRepeat', 'poUser', 'poToken', 'tvName', 'theme', 'speakMode', 'removedPhrases', 'elKey'];
   const out = { boost: BOOST };
+  // The device's own voices are different on every device, but these two kinds can move along
+  if (natId() || elId()) out.voiceURI = settings.voiceURI;
   keys.forEach(k => { if (settings[k] !== undefined && settings[k] !== '') out[k] = settings[k]; });
   return out;
 }
@@ -2022,30 +2060,301 @@ function spoken(text) {
   }
   return t;
 }
+// The voice built into the device. Resolves when it has finished talking.
+function sayDevice(t, opts) {
+  if (!hasTTS) { if (!opts.quiet) openShow(t); return Promise.resolve(); }
+  return new Promise(done => {
+    try {
+      // Apple voices read a capital letter on its own as "capital I", so a lone letter is said as the word
+      if (/^\s*i\s*[.!?,]?\s*$/i.test(t)) t = 'eye';
+      else if (/^\s*[A-Z]\s*[.!?,]?\s*$/.test(t)) t = t.toLowerCase();
+      const u = new SpeechSynthesisUtterance(t);
+      const v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = opts.quiet ? Math.min(1.4, settings.rate * 1.1) : settings.rate;
+      u.pitch = settings.pitch;
+      u.volume = opts.quiet ? 0.45 : 1;
+      const btn = $('#speak');
+      if (!opts.quiet) u.onstart = () => btn.classList.add('talking');
+      u.onend = u.onerror = () => { if (!opts.quiet) btn.classList.remove('talking'); done(); };
+      speechSynthesis.speak(u);
+      // Some browsers never report the end; nothing may wait on them forever
+      setTimeout(done, 4000 + t.length * 160);
+    } catch (e) { if (!opts.quiet) openShow(t); done(); }
+  });
+}
+// ---------- Natural voices ----------
+// Two kinds, both optional. Kokoro voices are made on this device by voice/worker.js after one download. ElevenLabs
+// voices (often a copy of the person's own voice) come from the family's own account and need internet.
+// Making speech takes a moment, so sentences are prepared while they are still being tapped out, and phrases ahead of
+// time. Whatever isn't ready in time is said by the device's built-in voice: talking never waits on any of this.
+const NATURAL = [
+  ['af_heart', 'Hope', 'f', 'American'], ['af_bella', 'Bella', 'f', 'American'], ['af_sarah', 'Sarah', 'f', 'American'], ['af_aoede', 'Ada', 'f', 'American'],
+  ['af_kore', 'Cora', 'f', 'American'], ['bf_emma', 'Emma', 'f', 'British'], ['bf_isabella', 'Isabella', 'f', 'British'],
+  ['am_michael', 'Michael', 'm', 'American'], ['am_fenrir', 'Frank', 'm', 'American'], ['am_puck', 'Pete', 'm', 'American'], ['bm_george', 'George', 'm', 'British'], ['bm_fable', 'Felix', 'm', 'British']
+];
+const HELLO = 'Hello. This is how I sound.';
+const natId = () => { const m = /^natural:(\w+)$/.exec(settings.voiceURI || ''); return m && NATURAL.some(v => v[0] === m[1]) ? m[1] : ''; };
+const elId = () => { const m = /^eleven:([A-Za-z0-9]+)$/.exec(settings.voiceURI || ''); return m && settings.elKey ? m[1] : ''; };
+// The bytes are a tiny program using the fast math these voices need (iPadOS 16.4 and later), so nobody downloads them for nothing
+const natWorks = 'Worker' in window && 'caches' in window && 'WebAssembly' in window && !!(window.AudioContext || window.webkitAudioContext)
+  && (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
+// state: '' not looked at yet, none, getting, loading, on, stopped
+const nat = { state: '', worker: null, calls: new Map(), id: 0, size: 0, done: 0, total: 0, why: '', bad: 0, made: 0, ms: 0, secs: 0 };
+const engine = () => natId() && nat.state === 'on' ? 'natural' : elId() ? 'eleven' : 'device';
+
+function natCall(type, data) {
+  if (!nat.worker) {
+    nat.worker = new Worker('voice/worker.js', { type: 'module' });
+    nat.worker.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'progress') { nat.done = m.done; nat.total = m.total; drawNatural(); return; }
+      const c = nat.calls.get(m.id); nat.calls.delete(m.id);
+      if (c) { if (m.type === 'failed') c.no(new Error(m.why)); else c.yes(m); }
+    };
+    nat.worker.onerror = () => { nat.calls.forEach(c => c.no(new Error('The voice stopped working'))); nat.calls.clear(); nat.worker = null; };
+  }
+  const id = ++nat.id;
+  return new Promise((yes, no) => {
+    nat.calls.set(id, { yes, no }); nat.worker.postMessage(Object.assign({ type, id }, data));
+    // A sentence that never comes back means the worker is stuck, so it is started afresh
+    if (type === 'make') setTimeout(() => { if (nat.calls.delete(id)) { if (nat.worker) nat.worker.terminate(); nat.worker = null; no(new Error('It took too long')); } }, 45000);
+  });
+}
+// An older tablet can run out of memory and close the app. The mark left behind shows that happened while a voice was
+// being made; after two in a row the natural voice stays off, so the talking board always opens and always talks.
+const natMark = on => { if (on) LS.set('sv.natBusy', 1); else LS.del('sv.natBusy'); };
+window.addEventListener('pagehide', () => natMark(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') natMark(false); else runJobs(); });
+async function startNatural(again) {
+  if (!natWorks || !natId() || nat.state === 'loading' || nat.state === 'getting' || nat.state === 'on') return;
+  if (again) LS.del('sv.natCrash');
+  if ((LS.get('sv.natCrash', 0) || 0) >= 2) { nat.state = 'stopped'; nat.why = ''; drawNatural(); return; }
+  try {
+    const c = await natCall('check'); nat.size = c.size;
+    if (!c.ready) { nat.state = 'none'; drawNatural(); return; }
+    nat.state = 'loading'; drawNatural(); natMark(true);
+    await natCall('load', { voice: natId() });
+    nat.state = 'on'; nat.bad = 0;
+  } catch (e) { nat.state = 'stopped'; nat.why = e.message; }
+  natMark(false); drawNatural();
+  if (nat.state === 'on') prepareCommon();
+}
+async function getNatural() {
+  if (!natWorks || nat.state === 'getting') return;
+  nat.state = 'getting'; nat.done = 0; nat.total = nat.size; nat.why = ''; drawNatural();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  try { await natCall('download'); nat.state = ''; LS.del('sv.natCrash'); await startNatural(); if (nat.state === 'on') { toast(natName(natId()) + ' is ready'); } }
+  catch (e) { nat.state = 'none'; nat.why = navigator.onLine ? 'The download stopped. Tap Download to carry on from there.' : 'No internet. Tap Download to carry on when it is back.'; drawNatural(); }
+}
+const natName = id => (NATURAL.find(v => v[0] === id) || [])[1] || '';
+
+// Finished speech is kept: phrases and single words on the device, whole sentences only until the app closes
+const clips = new Map();
+const clipStore = {
+  db: null,
+  open() {
+    return this.db || (this.db = new Promise(yes => {
+      try {
+        const r = indexedDB.open('sv-voice', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('clips');
+        r.onsuccess = () => yes(r.result); r.onerror = () => yes(null);
+      } catch (e) { yes(null); }
+      setTimeout(() => yes(null), 1500);
+    }));
+  },
+  async run(mode, fn) {
+    const db = await this.open(); if (!db) return null;
+    return new Promise(yes => {
+      try { const t = db.transaction('clips', mode), r = fn(t.objectStore('clips')); r.onsuccess = () => yes(r.result); r.onerror = () => yes(null); } catch (e) { this.db = null; yes(null); }
+      setTimeout(() => yes(null), 400);
+    });
+  },
+  get(k) { return this.run('readonly', o => o.get(k)); },
+  async put(k, v) { await this.run('readwrite', o => o.put(v, k)); const n = await this.run('readonly', o => o.count()); if (n > 500) { const ks = await this.run('readonly', o => o.getAllKeys(null, 100)); if (ks) this.run('readwrite', o => { let r; ks.forEach(x => { r = o.delete(x); }); return r; }); } },
+  clear() { clips.clear(); return this.run('readwrite', o => o.clear()); }
+};
+const clipKey = t => [natId() || elId(), settings.rate.toFixed(2), t].join('|');
+let jobs = [], working = false, jobTimer = 0;
+// pri 3: being said right now. 2: the sentence being tapped out. 1: worth having ready.
+function clip(text, pri, keep) {
+  const k = clipKey(text), had = clips.get(k);
+  if (had) { clips.delete(k); clips.set(k, had); return Promise.resolve(had); }
+  const same = jobs.find(j => j.k === k);
+  if (same) { same.pri = Math.max(same.pri, pri); same.keep = same.keep || keep; if (!same.on) runJobs(); return same.p; }
+  if (pri === 2) jobs = jobs.filter(j => { if (j.pri !== 2 || j.on) return true; j.yes(null); return false; });
+  const j = { k, text, pri, keep, on: false };
+  j.p = new Promise(yes => { j.yes = yes; });
+  jobs.push(j); runJobs();
+  return j.p;
+}
+async function runJobs() {
+  if (working || !jobs.length) return;
+  if (engine() === 'device') { const old = jobs; jobs = []; old.forEach(j => j.yes(null)); return; }
+  jobs.sort((a, b) => b.pri - a.pri);
+  const j = jobs[0];
+  // Getting ahead waits for a quiet moment, so it never holds up what someone is about to say
+  if (j.pri === 1 && (Date.now() - lastActivity < 2500 || talk.busy || document.visibilityState === 'hidden')) { clearTimeout(jobTimer); jobTimer = setTimeout(runJobs, 1200); return; }
+  working = true; j.on = true;
+  let c = null;
+  try {
+    const kept = j.keep ? await clipStore.get(j.k) : null;
+    if (kept && kept.length) c = { pcm: Float32Array.from(kept, x => x / 32767), rate: 24000 };
+    else if (natId()) {
+      natMark(true);
+      const r = await natCall('make', { text: j.text, voice: natId(), speed: settings.rate });
+      if (r.pcm.length) { c = { pcm: r.pcm, rate: 24000 }; nat.ms += r.ms; nat.secs += r.secs; if (nat.made === 5) drawNatural(); }
+      nat.bad = 0; if (++nat.made === 10) LS.del('sv.natCrash');
+      if (c && j.keep) clipStore.put(j.k, Int16Array.from(r.pcm, x => x * 32767));
+    } else if (elId()) c = await elevenClip(j.text);
+  } catch (e) {
+    if (natId() && ++nat.bad >= 3) { nat.state = 'stopped'; nat.why = e.message; drawNatural(); }
+  }
+  natMark(false);
+  if (c) { clips.set(j.k, c); while (clips.size > 90) clips.delete(clips.keys().next().value); }
+  jobs = jobs.filter(x => x !== j); working = false; j.yes(c);
+  runJobs();
+}
+// Sentences are said one after another, so a long story starts right away
+function pieces(t) {
+  const out = []; let from = 0;
+  const cut = to => {
+    const s = t.slice(from, to).trim(), last = out[out.length - 1]; from = to;
+    // "Yes." or "Hi." sounds better together with what follows
+    if (last && last.length < 14 && s.length < 60) out[out.length - 1] = last + ' ' + s; else if (s) out.push(s);
+  };
+  for (const m of t.matchAll(/[.!?…]+["')\]]*\s+(?=["'(]?[A-Z0-9])/g)) {
+    const to = m.index + m[0].length;
+    if (!/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|[A-Za-z])\.\s+$/.test(t.slice(from, to))) cut(to);
+  }
+  cut(t.length);
+  return out.flatMap(s => {
+    const bits = [];
+    while (s.length > 220) { let at = Math.max(s.lastIndexOf(', ', 200), s.lastIndexOf('; ', 200)); if (at < 60) at = s.lastIndexOf(' ', 200); if (at < 60) break; bits.push(s.slice(0, at + 1).trim()); s = s.slice(at + 1).trim(); }
+    return bits.concat(s);
+  });
+}
+const talk = { turn: 0, line: Promise.resolve(), src: null, busy: 0 };
+const talking = () => talk.busy > 0 || (hasTTS && speechSynthesis.speaking);
+function hush() {
+  talk.turn++; talk.busy = 0; talk.line = Promise.resolve();
+  // Sentences that were waiting to be said aren't needed any more
+  jobs = jobs.filter(j => { if (j.pri !== 3 || j.on) return true; j.yes(null); return false; });
+  if (talk.src) { const s = talk.src; talk.src = null; try { s.stop(); } catch (e) {} }
+  if (hasTTS) speechSynthesis.cancel();
+  $('#speak').classList.remove('talking', 'getting');
+}
+// true once it has been played (or stopped on purpose); false if this browser wouldn't play it
+async function playClip(c, vol, turn) {
+  const a = audio(); if (!a) return false;
+  // Without this an iPad in silent mode mutes it, although its own voices still talk. The microphone needs the default.
+  try { if (navigator.audioSession) navigator.audioSession.type = mic ? 'play-and-record' : 'playback'; } catch (e) {}
+  if (a.state !== 'running') await Promise.race([a.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]);
+  if (a.state !== 'running') return false;
+  if (turn !== talk.turn) return true;
+  let buf = c.buf;
+  if (!buf) { buf = a.createBuffer(1, c.pcm.length, c.rate); buf.getChannelData(0).set(c.pcm); }
+  const s = a.createBufferSource(), g = a.createGain();
+  s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(a.destination);
+  talk.src = s;
+  await new Promise(done => { s.onended = done; setTimeout(done, buf.duration * 1000 + 1500); s.start(); });
+  if (talk.src === s) talk.src = null;
+  return true;
+}
+const soon = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+async function sayParts(t, opts, turn) {
+  const btn = $('#speak'), parts = pieces(t), keep = parts.length === 1 && (!/\s/.test(t) || worthKeeping(t));
+  const made = parts.map(x => clip(x, 3, keep));
+  for (let i = 0; i < parts.length; i++) {
+    if (!opts.quiet) btn.classList.add('getting');
+    const c = await soon(made[i], opts.now ? 500 : opts.queue ? 2500 : i ? 9000 : 5000);
+    if (turn !== talk.turn) return;
+    btn.classList.remove('getting');
+    if (c && !opts.quiet) btn.classList.add('talking');
+    const ok = c && await playClip(c, opts.quiet ? 0.45 : 1, turn);
+    if (turn !== talk.turn) return;
+    btn.classList.remove('talking');
+    if (!ok) { await sayDevice(parts.slice(i).join(' '), opts); return; }
+  }
+}
+// opts.queue: wait for what is being said instead of cutting it off (words tapped one after another)
+// opts.now: an alert, so the built-in voice says it unless the natural one is ready
 function say(text, opts) {
   if (!text) return;
   opts = opts || {};
-  if (!hasTTS) { if (!opts.quiet) openShow(text); return; }
-  try {
-    // queue: wait for what is being said instead of cutting it off (words tapped one after another)
-    if (!opts.queue) speechSynthesis.cancel();
-    // Apple voices read a capital letter on its own as "capital I", so a lone letter is said as the word
-    let t = spoken(text);
-    if (/^\s*i\s*[.!?,]?\s*$/i.test(t)) t = 'eye';
-    else if (/^\s*[A-Z]\s*[.!?,]?\s*$/.test(t)) t = t.toLowerCase();
-    const u = new SpeechSynthesisUtterance(t);
-    const v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = opts.quiet ? Math.min(1.4, settings.rate * 1.1) : settings.rate;
-    u.pitch = settings.pitch;
-    u.volume = opts.quiet ? 0.45 : 1;
-    if (!opts.quiet) {
-      const btn = $('#speak');
-      u.onstart = () => btn.classList.add('talking');
-      u.onend = u.onerror = () => btn.classList.remove('talking');
+  const t = spoken(text);
+  if (!opts.queue) hush();
+  if (engine() === 'device' && !talk.busy) { sayDevice(t, opts); return; }
+  const turn = talk.turn;
+  talk.busy++;
+  talk.line = talk.line.then(() => { if (turn === talk.turn) return engine() === 'device' ? sayDevice(t, opts) : sayParts(t, opts, turn); })
+    .catch(() => {}).then(() => { if (turn === talk.turn) talk.busy = Math.max(0, talk.busy - 1); });
+}
+
+// Getting ahead. The sentence so far is made ready while the next word is being found.
+let draftTimer = 0, tileTimer = 0;
+function prepareSpeech() {
+  if (engine() !== 'natural' || storyOn) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const ws = state.words.slice(), m = /^(.*?)([?.!,]*)$/.exec(state.partial || '');
+    if (m[1]) {
+      const better = corrected(m[1]);
+      if (!better && !LM.lex.has(key(m[1])) && !RANK.has(key(m[1]))) return;
+      ws.push((better ? DISPLAY[better] || better : m[1]) + m[2]);
     }
-    speechSynthesis.speak(u);
-  } catch (e) { if (!opts.quiet) openShow(text); }
+    if (!ws.length || (wordsMode() && ws.length < 2)) return;
+    const last = pieces(spoken(formatSentence(ws)));
+    clip(last[last.length - 1], 2, false);
+  }, 350);
+  clearTimeout(tileTimer);
+  // Whole sentences on the tiles, and in the word-by-word modes the words on them too
+  tileTimer = setTimeout(() => {
+    if (engine() !== 'natural') return;
+    jobs = jobs.filter(j => { if (!j.tile || j.on || j.pri > 1) return true; j.yes(null); return false; });
+    const add = (t, keep) => { clip(spoken(t), 1, keep); const j = jobs.find(x => x.k === clipKey(spoken(t))); if (j && !j.on) j.tile = true; };
+    currentWords.forEach(w => { if (w.say) add(w.say, worthKeeping(w.say)); else if (settings.speakMode !== 'sentence' && !w.typed) add(w.label.replace(/[?.!,]+$/, ''), true); });
+    currentChips.slice(0, 3).forEach(t => add(t, worthKeeping(t)));
+  }, 1500);
+}
+const ALWAYS = ['Yes', 'No', 'Maybe', "I don't know", 'Wait a minute, please', 'Excuse me', 'I need help. Please come.', 'Help is being called.', 'Help is being called. Stay still if you are hurt.', 'Someone is on the way.', HELLO];
+const worthKeeping = t => ALWAYS.includes(t) || settings.phrases.some(p => spoken(p) === t || p === t);
+let commonTimer = 0;
+function prepareCommon() {
+  clearTimeout(commonTimer);
+  if (engine() !== 'natural') return;
+  commonTimer = setTimeout(() => {
+    if (engine() !== 'natural') return;
+    ALWAYS.concat(settings.phrases.slice(0, 80)).forEach(t => pieces(spoken(t)).forEach(x => { if (!clips.has(clipKey(x))) clip(x, 1, true); }));
+  }, 1500);
+}
+
+// ElevenLabs, with the family's own account. The key stays on this device and goes only to ElevenLabs.
+const EL = 'https://api.elevenlabs.io/v1/';
+let elModel = 'eleven_v4_turbo';
+async function elevenAsk(path, body) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+  try {
+    const r = await fetch(EL + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'xi-api-key': settings.elKey }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined, signal: stop.signal, referrerPolicy: 'no-referrer' });
+    if (r.ok) return r;
+    let d = {}; try { d = (await r.json()).detail || {}; } catch (e) {}
+    const err = new Error(d.message || 'Error ' + r.status); err.code = r.status; err.status = d.status || d.code || ''; throw err;
+  } finally { clearTimeout(timer); }
+}
+async function elevenClip(text) {
+  if (!navigator.onLine) return null;
+  const ask = () => elevenAsk('text-to-speech/' + elId() + '?output_format=mp3_44100_64', { text, model_id: elModel, voice_settings: { speed: Math.max(0.7, Math.min(1.2, settings.rate)) } });
+  let r;
+  try { r = await ask(); }
+  catch (e) {
+    // Not every account can use the newest model
+    if ((e.code === 400 || e.code === 422 || e.code === 403) && elModel !== 'eleven_flash_v2_5') { elModel = 'eleven_flash_v2_5'; r = await ask(); }
+    else { elevenSays(e); throw e; }
+  }
+  const a = audio(); if (!a) return null;
+  const raw = await r.arrayBuffer();
+  const buf = await new Promise((yes, no) => { const p = a.decodeAudioData(raw, yes, no); if (p && p.then) p.then(yes, no); });
+  return { buf };
 }
 
 // ---------- Sounds ----------
@@ -2053,7 +2362,7 @@ let actx = null;
 function audio() {
   try {
     if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') { const p = actx.resume(); if (p && p.catch) p.catch(() => {}); }
     return actx;
   } catch (e) { return null; }
 }
@@ -2073,7 +2382,7 @@ function unlockSound(e) {
   soundOn = true;
   $('#soundOff').hidden = true;
   // An alert that went off while sound was blocked says so now
-  if (helpActive && !(e.target && e.target.closest && e.target.closest('#alertCancel'))) say(helpKind === 'fall' ? 'Help is being called. Stay still if you are hurt.' : 'Help is being called.');
+  if (helpActive && !(e.target && e.target.closest && e.target.closest('#alertCancel'))) say(helpKind === 'fall' ? 'Help is being called. Stay still if you are hurt.' : 'Help is being called.', { now: true });
 }
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, unlockSound, true));
 function tone(freq, start, dur, vol, type) {
@@ -2318,6 +2627,7 @@ function render() {
     const pos = POS[it.k];
     if (pos && !it.typed && !it.say) b.dataset.pos = pos; else b.removeAttribute('data-pos');
   }
+  prepareSpeech();
 }
 // While they keep typing the same word, a tile that is still offered stays where it was, so nobody has to
 // find it again after every letter. The top guess is always first and the word exactly as typed is always last.
@@ -2624,7 +2934,7 @@ function triggerHelp(kind, byButton) {
   startAlarm(3);
   if (vmReady()) vmTrigger(settings.vmLoud);
   const spoken = fall ? 'Help is being called. Stay still if you are hurt.' : 'I need help. Please come.';
-  setTimeout(() => { if (helpActive) say(spoken); }, 6200);
+  setTimeout(() => { if (helpActive) say(spoken, { now: true }); }, 6200);
   if (!fall) record('I need help. Please come.', { train: false });
   const sent = fall ? { ntfy: true, alexa: !!(byButton && byButton.alexa), pushover: !!(byButton && byButton.pushover) } : {};
   sendHelpOut(false, sent).then(res => {
@@ -2668,8 +2978,8 @@ function helpAcknowledged(text) {
   // A chime, then the news out loud, and once more in case the alarm or a shaken moment covered it
   const news = 'Someone is on the way.' + (extra ? ' ' + extra : '');
   chime();
-  setTimeout(() => say(news), 1100);
-  setTimeout(() => { if (!ov.hidden && ov.classList.contains('acked')) say(news); }, 9000);
+  setTimeout(() => say(news, { now: true }), 1100);
+  setTimeout(() => { if (!ov.hidden && ov.classList.contains('acked')) say(news, { now: true }); }, 9000);
   helpCloseTimer = setTimeout(() => { ov.hidden = true; }, 20000);
   return true;
 }
@@ -2793,7 +3103,9 @@ function renderVoices() {
   if (!box) return;
   box.textContent = '';
   if (!hasTTS) { $('#voiceTip').textContent = 'Speech is not available in this browser.'; return; }
-  const current = pickVoice();
+  const other = /^(natural|eleven):/.test(settings.voiceURI || '');
+  $('#pitchRow').hidden = other;
+  const current = other ? null : pickVoice();
   const list = rankedVoices().slice(0, 10);
   list.forEach(v => {
     const b = document.createElement('button');
@@ -2807,10 +3119,93 @@ function renderVoices() {
     b.appendChild(name); b.appendChild(meta); b.appendChild(pick);
     box.appendChild(b);
   });
-  const best = list[0];
-  $('#voiceTip').textContent = best && voiceQuality(best) >= 2 ? ''
-    : isAppleTouch() ? 'For a natural voice, download one on the iPad: Settings, Accessibility, Spoken Content, Voices, English, then tap one marked Enhanced or Premium, like Ava, Zoe, Evan or Nathan. It is free. Then come back here and pick it.'
-      : 'Better voices can be added in the device\'s speech settings.';
+  drawNatural();
+  $('#voiceTip').textContent = list.length ? '' : 'This device has not listed any English voices.';
+}
+const voiceRow = (id, name, about, on, attr) => {
+  const b = document.createElement('button'); b.dataset[attr] = id; b.setAttribute('aria-pressed', String(on));
+  const n = document.createElement('b'), m = document.createElement('small'), k = document.createElement('span');
+  n.textContent = name; m.textContent = about; k.className = 'pick'; k.textContent = on ? 'In use' : 'Use';
+  b.append(n, m, k); return b;
+};
+const sizeText = n => Math.round(n / 1e6) + ' MB';
+const natAbout = v => v[3] + ' ' + (v[2] === 'm' ? 'man' : 'woman');
+// The kind of voice chosen in the setup comes first
+const naturalList = () => NATURAL.slice().sort((a, b) => (b[2] === settings.voiceKind) - (a[2] === settings.voiceKind));
+function naturalSays() {
+  const n = natName(natId());
+  return !natWorks ? "This browser can't run the natural voices. The voices below still work."
+    : nat.state === 'getting' ? 'Downloading ' + (nat.total ? Math.floor(nat.done / nat.total * 100) : 0) + '%. Keep this app open. You can talk while it finishes.'
+      : nat.state === 'loading' ? 'Getting ' + n + ' ready…'
+        : nat.state === 'on' ? n + ' is ready, with or without internet.' + (nat.secs && nat.ms / nat.secs > 2200 ? ' This device needs a few seconds to say something new. Saved phrases are quick.' : '')
+          : nat.state === 'stopped' ? 'The natural voice was turned off because ' + (nat.why ? 'it stopped working.' : 'this app closed while using it. This device may not have enough memory for it.') + ' The voice on this device is talking instead.'
+            : nat.why ? nat.why
+              : natId() ? 'To talk with ' + n + ', download the natural voices once' + (nat.size ? ' (' + sizeText(nat.size) + ', so use Wi-Fi)' : '') + '. Until then, the voice on this device is used.' : '';
+}
+function drawNatural() {
+  document.querySelectorAll('[data-nat-ui]').forEach(f => f.drawNat && f.drawNat());
+  const box = $('#natList'); if (!box) return;
+  if (nat.state !== 'getting' || !box.children.length) {
+    box.textContent = '';
+    if (natWorks) naturalList().forEach(v => box.appendChild(voiceRow(v[0], v[1], natAbout(v), natId() === v[0], 'nat')));
+  }
+  $('#natStatus').textContent = naturalSays();
+  $('#natBar').hidden = nat.state !== 'getting';
+  $('#natBar i').style.width = (nat.total ? nat.done / nat.total * 100 : 0) + '%';
+  const get = $('#natGet');
+  get.hidden = !(natId() && natWorks && (nat.state === 'none' || nat.state === 'stopped'));
+  get.textContent = nat.state === 'stopped' ? 'Try it again' : 'Download' + (nat.size ? ' (' + sizeText(nat.size) + ')' : '');
+  $('#natRemove').hidden = nat.state !== 'on' && nat.state !== 'stopped';
+}
+async function playSample(id) {
+  hush(); const turn = talk.turn, a = audio(); if (!a) return;
+  try {
+    const raw = await (await fetch('voice/samples/' + id + '.wav')).arrayBuffer();
+    const buf = await new Promise((yes, no) => { const p = a.decodeAudioData(raw, yes, no); if (p && p.then) p.then(yes, no); });
+    if (turn === talk.turn) playClip({ buf }, 1, turn);
+  } catch (e) { if (turn === talk.turn && !navigator.onLine) toast('Hearing it needs internet the first time'); }
+}
+function pickNatural(id) {
+  settings.voiceURI = 'natural:' + id; saveSettings(); renderVoices(); renderEleven();
+  if (nat.state === 'on') { say(HELLO); prepareCommon(); return; }
+  playSample(id);
+  if (nat.state !== 'stopped') { nat.why = ''; startNatural(); }
+}
+// Back to a voice that isn't made here, so the memory it used is given back
+function leaveNatural() {
+  if (nat.state === 'getting') return;
+  if (nat.worker) { nat.worker.terminate(); nat.worker = null; }
+  nat.calls.clear(); jobs.forEach(j => j.yes(null)); jobs = []; working = false; nat.state = ''; nat.why = ''; natMark(false);
+}
+function pickDevice(uri) { settings.voiceURI = uri; saveSettings(); leaveNatural(); renderVoices(); renderEleven(); say(HELLO); }
+
+let elVoices = [];
+function renderEleven() {
+  const box = $('#elList'); if (!box) return;
+  box.textContent = '';
+  $('#elKey').value = settings.elKey ? '•••• ' + settings.elKey.slice(-4) : '';
+  $('#elForget').hidden = !settings.elKey;
+  elVoices.forEach(v => box.appendChild(voiceRow(v.id, v.name, v.about, elId() === v.id, 'el')));
+}
+function elevenSays(e) {
+  const x = $('#elStatus'); if (!x) return;
+  x.textContent = !e ? '' : typeof e === 'string' ? e
+    : e.code === 401 ? (/quota|credit/i.test(e.message + e.status) ? 'This account is out of credits for now.' : /permission/i.test(e.message + e.status) ? 'This key needs permission to use Text to Speech and read Voices.' : "ElevenLabs didn't accept that key.")
+      : e.code === 429 ? 'ElevenLabs is busy. The voice on this device talks until it answers again.'
+        : e.code ? 'ElevenLabs said: ' + e.message : "Couldn't reach ElevenLabs. Check the internet and try again.";
+}
+async function connectEleven() {
+  const k = $('#elKey').value.trim();
+  if (k && !/^••••/.test(k)) settings.elKey = k;
+  if (!settings.elKey) { elevenSays('Paste the API key first.'); return; }
+  elevenSays('Connecting…');
+  try {
+    const d = await (await elevenAsk('voices')).json();
+    const rank = v => v.category === 'cloned' || v.category === 'professional' ? 0 : 1;
+    elVoices = (d.voices || []).filter(v => /^[A-Za-z0-9]+$/.test(v.voice_id)).sort((a, b) => rank(a) - rank(b)).slice(0, 40).map(v => ({ id: v.voice_id, name: String(v.name || 'Voice').slice(0, 60), about: rank(v) ? [(v.labels || {}).gender, (v.labels || {}).accent].filter(Boolean).join(' · ') : 'copied voice' }));
+    saveSettings(); renderEleven();
+    elevenSays(elVoices.length ? 'Connected. Tap a voice to hear it and use it.' : 'Connected, but there are no voices in this account yet.');
+  } catch (e) { if (e.code === 401) { settings.elKey = ''; saveSettings(); } elevenSays(e); }
 }
 function renderPhraseList() {
   const ul = $('#plist'); ul.textContent = '';
@@ -2829,7 +3224,8 @@ function renderLearnInfo() {
     : 'Nothing learned yet. Every sentence teaches it which words come up and in what order. It all stays on this device.';
 }
 function openSettings() {
-  renderVoices();
+  renderVoices(); renderEleven(); elevenSays('');
+  if (natWorks && !nat.state && !natId()) natCall('check').then(c => { nat.size = c.size; drawNatural(); }).catch(() => {});
   $('#rate').value = settings.rate; $('#rateVal').textContent = settings.rate.toFixed(2) + '×';
   $('#pitch').value = settings.pitch; $('#pitchVal').textContent = settings.pitch.toFixed(2);
   $('#guard').value = String(settings.guard);
@@ -3273,7 +3669,7 @@ function showStoryList() {
   });
   openScreen('storyList');
 }
-const readOrStop = text => { if (hasTTS && speechSynthesis.speaking) speechSynthesis.cancel(); else say(text); };
+const readOrStop = text => { if (talking()) hush(); else say(text); };
 // Through Pushover, which is private to the family's account, or this device's own Share menu; never through ntfy. Long stories go in parts (1024 characters each).
 function storyParts(s, max) {
   const out = []; let cur = '';
@@ -3623,6 +4019,7 @@ async function startMic() {
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
     const analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
     ctx.createMediaStreamSource(stream).connect(analyser);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     mic = { stream, ctx, analyser, data: new Float32Array(analyser.fftSize), corr: new Float32Array(1024) };
     return true;
   } catch (e) { return false; }
@@ -3685,7 +4082,7 @@ const GO_TEXT = { ah: 'Go! Think loud! Ahhh…', phrase: 'Think loud! Now say it
 async function startPractice() {
   if (practiceRun) { stopListening(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#practiceResult').textContent = 'This browser cannot use the microphone.'; return; }
-  if (hasTTS) speechSynthesis.cancel();
+  hush();
   if (!(await startMic())) { $('#practiceResult').textContent = 'The microphone is blocked. Allow microphone access for this app in the browser settings, then try again.'; return; }
   const ex = currentExercise();
   const p = practiceStats();
@@ -4206,8 +4603,15 @@ gear.addEventListener('contextmenu', e => e.preventDefault());
 gear.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSettings(); } });
 
 $('#closeSettings').addEventListener('click', closeSettings);
-$('#voiceList').addEventListener('click', e => { const b = e.target.closest('button[data-uri]'); if (!b) return; settings.voiceURI = b.dataset.uri; saveSettings(); renderVoices(); say('Hello. This is how I sound.'); });
+$('#voiceList').addEventListener('click', e => { const b = e.target.closest('button[data-uri]'); if (b) pickDevice(b.dataset.uri); });
+$('#natList').addEventListener('click', e => { const b = e.target.closest('button[data-nat]'); if (!b) return; pickNatural(b.dataset.nat); if (nat.state !== 'on') setTimeout(() => $('#natBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 400); });
+$('#natGet').addEventListener('click', () => { if (nat.state === 'stopped') { nat.state = ''; startNatural(true); } else getNatural(); });
+$('#natRemove').addEventListener('click', async () => { settings.voiceURI = ''; saveSettings(); try { await natCall('remove'); } catch (e) {} clipStore.clear(); leaveNatural(); nat.state = 'none'; renderVoices(); toast('Natural voices removed'); });
+$('#elConnect').addEventListener('click', connectEleven);
+$('#elList').addEventListener('click', e => { const b = e.target.closest('button[data-el]'); if (!b) return; settings.voiceURI = 'eleven:' + b.dataset.el; saveSettings(); leaveNatural(); renderVoices(); renderEleven(); elevenSays(''); say(HELLO); });
+$('#elForget').addEventListener('click', () => { if (elId()) settings.voiceURI = ''; settings.elKey = ''; elVoices = []; saveSettings(); clipStore.clear(); renderVoices(); renderEleven(); elevenSays('Disconnected. The key was removed from this device.'); });
 $('#rate').addEventListener('input', e => { settings.rate = Number(e.target.value); $('#rateVal').textContent = settings.rate.toFixed(2) + '×'; saveSettings(); });
+$('#rate').addEventListener('change', prepareCommon);
 $('#pitch').addEventListener('input', e => { settings.pitch = Number(e.target.value); $('#pitchVal').textContent = settings.pitch.toFixed(2); saveSettings(); });
 $('#testVoice').addEventListener('click', () => say('Hello. This is how I sound. How are you today?'));
 $('#size').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.scale = Number(b.dataset.v); saveSettings(); applyScale(); });
@@ -4248,7 +4652,7 @@ $('#saveWords').addEventListener('click', () => {
 $('#reset').addEventListener('click', () => { $('#resetRow').hidden = true; $('#confirmRow').hidden = false; });
 $('#cancelReset').addEventListener('click', () => { $('#resetRow').hidden = false; $('#confirmRow').hidden = true; });
 $('#confirmReset').addEventListener('click', () => {
-  learn.bi = {}; learn.uni = {}; learn.sent = {}; learn.count = 0; saveLearn();
+  learn.bi = {}; learn.uni = {}; learn.sent = {}; learn.count = 0; saveLearn(); clipStore.clear();
   $('#resetRow').hidden = false; $('#confirmRow').hidden = true; renderLearnInfo(); toast('Learning erased');
 });
 
@@ -4286,16 +4690,37 @@ const SETUP = [
   { id: 'who', title: 'Who will be talking with it?', text: 'Messages and help alerts will use this name.',
     draw: b => {
       const f = setupField('Or type a name', 'input', KIN[settings.person] ? '' : settings.person, 'Sam', v => { settings.person = v.trim().slice(0, 40); settings.gender = 'n'; b.querySelectorAll('.pickgrid button').forEach(x => x.setAttribute('aria-pressed', 'false')); });
-      b.appendChild(setupPick(Object.keys(KIN).map(k => ({ label: k, value: k })), settings.person, v => { settings.person = v; settings.gender = settings.voiceKind = KIN[v]; settings.voiceURI = ''; f.querySelector('input').value = ''; }));
+      b.appendChild(setupPick(Object.keys(KIN).map(k => ({ label: k, value: k })), settings.person, v => { settings.person = v; settings.gender = settings.voiceKind = KIN[v]; if (!natId() && !elId()) settings.voiceURI = ''; f.querySelector('input').value = ''; }));
       b.appendChild(f);
     } },
-  { id: 'voice', title: 'Pick a voice', text: 'Tap one to hear it.',
+  { id: 'voice', title: 'Pick a voice', text: 'Tap one to hear it. These sound like real people.',
     draw: b => {
-      const list = rankedVoices().slice(0, 5);
-      if (!hasTTS || !list.length) { const p = document.createElement('p'); p.textContent = 'This device has not listed its voices yet. You can choose one later in Settings.'; b.appendChild(p); return; }
-      const hello = () => say('Hello. This is how I sound.');
-      b.appendChild(setupPick(list.map(v => ({ label: v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*(Online \(Natural\)|\((Enhanced|Premium)\)|- English.*$)/gi, '').trim(), value: v.voiceURI, note: MALE.test(v.name) ? "Man's voice" : FEMALE.test(v.name) ? "Woman's voice" : v.lang })), (pickVoice() || {}).voiceURI, v => { settings.voiceURI = v; hello(); }));
-      b.appendChild(setupPick([{ label: 'Slower', value: 0.8 }, { label: 'Normal', value: 0.95 }, { label: 'Faster', value: 1.1 }], settings.rate, v => { settings.rate = v; hello(); }));
+      const own = rankedVoices().slice(0, 4), hello = () => say(HELLO);
+      const ownPick = () => setupPick(own.map(v => ({ label: v.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*(Online \(Natural\)|\((Enhanced|Premium)\)|- English.*$)/gi, '').trim(), value: v.voiceURI, note: MALE.test(v.name) ? "Man's voice" : FEMALE.test(v.name) ? "Woman's voice" : v.lang })), natId() || elId() ? '' : (pickVoice() || {}).voiceURI, v => { if (box) box.querySelectorAll('.pickgrid.nat button').forEach(x => x.setAttribute('aria-pressed', 'false')); settings.voiceURI = v; leaveNatural(); drawNatural(); hello(); });
+      let box = null;
+      if (natWorks) {
+        box = document.createElement('div'); box.dataset.natUi = '1';
+        const kind = settings.voiceKind, men = naturalList().filter(v => v[2] === 'm'), women = naturalList().filter(v => v[2] === 'f');
+        const some = kind === 'm' ? men : kind === 'f' ? women.slice(0, 6) : [women[0], men[0], women[1], men[1], women[5], men[3]];
+        const grid = setupPick(some.map(v => ({ label: v[1], value: v[0], note: natAbout(v) })), natId(), id => { box.parentNode.querySelectorAll('.pickgrid.own button').forEach(x => x.setAttribute('aria-pressed', 'false')); pickNatural(id); });
+        grid.classList.add('nat');
+        const p = document.createElement('p'), bar = document.createElement('div'), get = document.createElement('button');
+        bar.className = 'natbar'; bar.appendChild(document.createElement('i')); get.className = 'btn primary big'; get.addEventListener('click', getNatural);
+        box.drawNat = () => {
+          p.textContent = natId() ? naturalSays() : ''; p.hidden = !p.textContent; bar.hidden = nat.state !== 'getting'; bar.firstChild.style.width = (nat.total ? nat.done / nat.total * 100 : 0) + '%';
+          get.hidden = !(natId() && nat.state === 'none'); get.textContent = 'Download' + (nat.size ? ' (' + sizeText(nat.size) + ')' : '');
+        };
+        box.append(grid, p, bar, get); b.appendChild(box); box.drawNat();
+      }
+      if (own.length) {
+        const g = ownPick(); g.classList.add('own');
+        if (natWorks) {
+          const more = document.createElement('details'), t = document.createElement('summary'); more.className = 'sub'; t.textContent = 'Or use a voice already on this device';
+          more.open = !!pickVoice() && !!settings.voiceURI && !natId() && !elId(); more.append(t, g); b.appendChild(more);
+        } else b.appendChild(g);
+      }
+      const h2 = document.createElement('p'); h2.textContent = 'How fast should it talk?'; b.appendChild(h2);
+      b.appendChild(setupPick([{ label: 'Slower', value: 0.8 }, { label: 'Normal', value: 0.95 }, { label: 'Faster', value: 1.1 }], settings.rate, v => { settings.rate = v; if (engine() === 'device' && natId()) return; hello(); }));
     } },
   { id: 'hands', title: 'How steady is your hand?', text: 'The app ignores accidental double taps. This sets how patient it is.',
     draw: b => {
@@ -4361,7 +4786,7 @@ function renderGiving() {
   $('#secSupport').hidden = !GIVE_APP && !GIVE_RESEARCH;
 }
 
-const BUILD = '1.0.0';
+const BUILD = '1.1.0';
 let updateReady = false;
 async function checkForUpdate() {
   if (!navigator.onLine) return;
@@ -4371,7 +4796,7 @@ async function checkForUpdate() {
   } catch (e) {}
 }
 function installUpdate() {
-  if (!updateReady || Date.now() - lastActivity < 3 * 60000 || anyOverlayOpen() || helpActive) return;
+  if (!updateReady || Date.now() - lastActivity < 3 * 60000 || anyOverlayOpen() || helpActive || talking() || nat.state === 'getting') return;
   location.reload();
 }
 
@@ -4382,6 +4807,9 @@ loadStories();
 buildKeyboard();
 applyScale();
 if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+// A mark left from last time means the app was closed while a natural voice was being made
+if (LS.get('sv.natBusy', 0)) { LS.set('sv.natCrash', (LS.get('sv.natCrash', 0) || 0) + 1); natMark(false); }
+if (natId()) setTimeout(startNatural, 1200);
 if ('ResizeObserver' in window) new ResizeObserver(layoutWords).observe($('#words'));
 window.addEventListener('resize', layoutWords);
 window.addEventListener('orientationchange', () => setTimeout(layoutWords, 300));
