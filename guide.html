@@ -220,7 +220,7 @@
   <div class="screen-only" id="give">
     <h2>If you'd like to give</h2>
     <p>The app is free and stays free. You never need to give anything to use it.</p>
-    <p id="giveApp" hidden><a target="_blank" rel="noopener noreferrer">Help keep the app running</a>. This goes to the person who made it, for its costs. It isn't a gift to charity.</p>
+    <p id="giveApp" hidden><a target="_blank" rel="noopener noreferrer">Help keep the app running</a>. This opens PayPal, on the page of the person who made the app. The page is called sasa. It pays for running the app, and isn't a gift to charity.</p>
     <p id="giveFox" hidden><a target="_blank" rel="noopener noreferrer">Give to Parkinson's research</a>. This opens the website of The Michael J. Fox Foundation for Parkinson's Research, and your gift goes straight to them.</p>
   </div>
 
@@ -228,7 +228,7 @@
 </main>
 <script>
 // The same two addresses as in index.html. Left out of the printed guide, because Etsy doesn't allow asking for donations.
-const GIVE = { giveApp: '', giveFox: 'https://www.michaeljfox.org/donate' };
+const GIVE = { giveApp: 'https://paypal.me/solomonsasa', giveFox: 'https://www.michaeljfox.org/donate' };
 for (const id in GIVE) if (GIVE[id]) { const p = document.getElementById(id); p.hidden = false; p.querySelector('a').href = GIVE[id]; }
 </script>
 <script>document.getElementById('address').textContent = location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/guide\.html$/, '') : '';</script>

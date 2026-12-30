@@ -1158,7 +1158,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
       <p>The app is free and stays free. Giving changes nothing about how it works, and the app never asks for money anywhere else.</p>
       <div class="give" id="giveAppBox" hidden>
         <a class="btn" id="giveApp" target="_blank" rel="noopener noreferrer">Help keep the app running</a>
-        <small>Goes to the person who made the app, for its costs. It isn't a gift to charity.</small>
+        <small>Opens PayPal, on the page of the person who made the app. The page is called sasa. It pays for running the app, and isn't a gift to charity.</small>
       </div>
       <div class="give" id="giveFoxBox" hidden>
         <a class="btn" id="giveFox" target="_blank" rel="noopener noreferrer">Give to Parkinson's research</a>
@@ -4777,7 +4777,7 @@ $('#runSetup').addEventListener('click', () => openSetup('who'));
 // Donations. Each button shows only when its address is filled in, and only inside Settings: never on the talking screen,
 // never as a pop-up. Research gifts go straight to the foundation, so nobody here holds money raised in its name.
 // guide.html has the same two addresses.
-const GIVE_APP = '';
+const GIVE_APP = 'https://paypal.me/solomonsasa';
 const GIVE_RESEARCH = 'https://www.michaeljfox.org/donate';
 function renderGiving() {
   [['#giveApp', GIVE_APP], ['#giveFox', GIVE_RESEARCH]].forEach(([id, url]) => {
@@ -4787,7 +4787,7 @@ function renderGiving() {
   $('#secSupport').hidden = !GIVE_APP && !GIVE_RESEARCH;
 }
 
-const BUILD = '1.2.0';
+const BUILD = '1.2.1';
 let updateReady = false;
 async function checkForUpdate() {
   if (!navigator.onLine) return;
