@@ -25,7 +25,7 @@ for v in VOICES: shutil.copyfile(SRC / f'kokoro/voices/{v}.bin', OUT / f'voices/
 for f in ('ort-wasm-simd-threaded.mjs', 'ort.wasm.min.mjs'): shutil.copyfile(SRC / 'ort' / f, OUT / 'ort' / f)
 # It asks for room to grow to 4 GB, which some iPads refuse outright. It never needs more than about 400 MB, so 1 GB is plenty.
 g = OUT / 'ort/ort-wasm-simd-threaded.mjs'; t = g.read_text(encoding='utf-8'); assert t.count('maximum:65536') == 1
-g.write_text('/* Changed for Found My Voice: smaller memory limit */\n' + t.replace('maximum:65536', 'maximum:16384'), encoding='utf-8', newline='\n')
+g.write_text("/* Changed for Dad's Voice: smaller memory limit */\n" + t.replace('maximum:65536', 'maximum:16384'), encoding='utf-8', newline='\n')
 
 # Word lists: one word per line, lowercase, the most careful list first
 def one(p):
