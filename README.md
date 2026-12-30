@@ -1,10 +1,10 @@
-# Found My Voice
+# Dad's Voice
 
 A free talking keyboard for people whose voice has become hard to hear. Made for a dad with Parkinson's, shared for anyone it can help.
 
 It is one page that runs in the browser, works offline after the first visit, and keeps everything on the device. `guide.html` explains how to set it up, including the optional help alerts.
 
-Found My Voice is not a medical device or an emergency service, and it comes with no guarantee.
+Dad's Voice is not a medical device or an emergency service, and it comes with no guarantee.
 
 ## Files
 

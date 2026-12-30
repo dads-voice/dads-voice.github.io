@@ -1,8 +1,8 @@
 // Network first so updates show up right away; the cached copy keeps the app working without internet.
-const CACHE = 'found-my-voice-v1';
+const CACHE = 'dads-voice-app-v1';
 const SHELL = ['./', 'index.html', 'lm.json', 'stories.json', 'guide.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'voice/worker.js', 'voice/g2p.js'];
 // The natural voice files are big and never change, so voice/worker.js downloads them once into a cache of their own
-const VOICE = 'fmv-voice-v1', VOICE_FILE = /\/voice\/(?!(worker|g2p)\.js$|samples\/)/;
+const VOICE = 'dads-voice-sounds-v1', VOICE_FILE = /\/voice\/(?!(worker|g2p)\.js$|samples\/)/;
 // Always straight from the network: it says whether a new version exists
 const LIVE = /\/version\.json$/;
 
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => {
   // Other apps on this address keep their own caches
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('found-my-voice-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dads-voice-app-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

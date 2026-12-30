@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Found My Voice</title>
+<title>Dad's Voice</title>
 <meta name="description" content="A free talking keyboard for people whose voice is hard to hear. Big buttons, steady taps for shaky hands, and optional help alerts.">
 <meta name="theme-color" content="#f2f2f7">
 <meta name="referrer" content="no-referrer">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Found My Voice">
+<meta name="apple-mobile-web-app-title" content="Dad's Voice">
 <style>
 /* Design: calm system look (SF on the iPad), white cards on a soft gray canvas, one accent color.
    Color choices only change the accent; the layout never changes. */
@@ -1168,9 +1168,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 
     <details class="sec">
       <summary><span>About, privacy and safety</span></summary>
-      <p><b>Free, for good.</b> Found My Voice was made for a dad with Parkinson's who lost his voice, and is shared for anyone it can help. No ads, no account, no tracking.</p>
+      <p><b>Free, for good.</b> Dad's Voice was made for a dad with Parkinson's who lost his voice, and is shared for anyone it can help. No ads, no account, no tracking.</p>
       <p><b>Private.</b> What is typed, said, learned and written stays on this device. It leaves only when you set up a service and use it: help alerts, messages, check-ins and practice results go to the phones and speakers you connect, through ntfy, Pushover or Voice Monkey. If you connect ElevenLabs, everything said with it goes to them to be spoken. The natural voices don't send anything.</p>
-      <p><b>Know its limits.</b> Found My Voice is a talking keyboard. It is not a medical device or an emergency service, and it comes with no guarantee. Alerts can fail if the power, internet, battery or one of those services fails. Always have another way to call for help.</p>
+      <p><b>Know its limits.</b> Dad's Voice is a talking keyboard. It is not a medical device or an emergency service, and it comes with no guarantee. Alerts can fail if the power, internet, battery or one of those services fails. Always have another way to call for help.</p>
       <p>The app updates itself. After the first visit it also opens without internet, but alerts and messages need a connection. For the best voices and reliable alerts, keep the device plugged in and the app on the screen.</p>
       <p>Spelling list: FrequencyWords by Hermit Dave, made from OpenSubtitles (CC BY-SA 4.0). QR codes: qrcode-generator by Kazuhiko Arase (MIT).</p>
       <p>Version <span id="aboutBuild"></span></p>
@@ -2869,7 +2869,7 @@ function vmTrigger(id) {
 const LOUD_SETTLE_MS = 3000;
 
 const PO_API = 'https://api.pushover.net/1/';
-const PO_TAG = 'foundmyvoice-help';
+const PO_TAG = 'dadsvoice-app-help';
 const poReady = () => !!(settings.poToken && settings.poUser);
 const poBody = fields => new URLSearchParams(Object.assign({ token: settings.poToken.trim(), user: settings.poUser.trim() }, fields));
 function poSend(fields) {
@@ -4685,7 +4685,7 @@ const SETUP = [
   { id: 'home', when: () => isAppleTouch() && !isHomeScreenApp(), title: 'First, put it on the Home Screen',
     text: 'It fills the whole screen, opens with one tap, and keeps what you set up. Then open it from the new icon and carry on there.',
     next: 'Stay here instead',
-    draw: b => { const o = document.createElement('ol'); ['Tap the Share button, the square with an arrow pointing up.', 'Tap Add to Home Screen, then Add.', 'Open Found My Voice from its new icon.'].forEach(t => { const li = document.createElement('li'); li.textContent = t; o.appendChild(li); }); b.appendChild(o); } },
+    draw: b => { const o = document.createElement('ol'); ['Tap the Share button, the square with an arrow pointing up.', 'Tap Add to Home Screen, then Add.', "Open Dad's Voice from its new icon."].forEach(t => { const li = document.createElement('li'); li.textContent = t; o.appendChild(li); }); b.appendChild(o); } },
   { id: 'hello', title: 'This talks for you', text: 'Tap words or type, and it says them out loud. Setting it up takes about two minutes, and you can change everything later.', next: 'Set it up', skip: 'Just start talking',
     draw: b => { if (!installPrompt) return; const x = document.createElement('button'); x.className = 'btn big'; x.textContent = 'Add it to the Home Screen'; x.addEventListener('click', () => { installPrompt.prompt(); installPrompt = null; x.remove(); }); b.appendChild(x); } },
   { id: 'who', title: 'Who will be talking with it?', text: 'Messages and help alerts will use this name.',
@@ -4787,7 +4787,7 @@ function renderGiving() {
   $('#secSupport').hidden = !GIVE_APP && !GIVE_RESEARCH;
 }
 
-const BUILD = '1.1.2';
+const BUILD = '1.2.0';
 let updateReady = false;
 async function checkForUpdate() {
   if (!navigator.onLine) return;

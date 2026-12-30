@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Found My Voice",
-  "short_name": "Found My Voice",
+  "name": "Dad's Voice",
+  "short_name": "Dad's Voice",
   "description": "A free talking keyboard for people whose voice is hard to hear.",
   "start_url": "./",
   "scope": "./",
