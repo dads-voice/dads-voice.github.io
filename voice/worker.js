@@ -1,7 +1,7 @@
 // Makes speech on this device with the Kokoro voice model, away from the main page so tapping stays quick.
 // Nothing is sent anywhere: the files are downloaded once, kept for offline use, and every word is made here.
 import { G2P } from './g2p.js';
-const CACHE = 'fmv-voice-v1';
+const CACHE = 'dads-voice-sounds-v1';
 const post = (m, move) => self.postMessage(m, move || []);
 let files = null, session = null, ort = null, vocab = null;
 const g2p = {}, style = {};

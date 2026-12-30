@@ -1,4 +1,4 @@
-The natural voices in Found My Voice are made with these free, open projects. Thank you to the people behind them.
+The natural voices in Dad's Voice are made with these free, open projects. Thank you to the people behind them.
 
 Kokoro-82M (model/, voices/)
   https://huggingface.co/hexgrad/Kokoro-82M and https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
